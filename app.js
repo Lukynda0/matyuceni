@@ -1,5 +1,6 @@
 import { COURSE_META, COURSE_MODULES } from "./data/modules-data.js";
 import { TIMELINE_EVENTS, FLASHCARDS, OFFICIAL_MOCK_TEST, PRACTICE_QUESTIONS, REFERENCE_TABLES } from "./data/exam-data.js";
+import { MODULE_IMAGES } from "./data/images-data.js";
 
 const STORAGE_KEYS = {
   studied: "bdeaz_studied_v1",
@@ -26,6 +27,8 @@ const state = {
   quizQuestions: [...PRACTICE_QUESTIONS],
   quizSelections: {},
   refTab: "monarchs",
+  lightboxList: [],
+  lightboxIndex: 0,
   studied: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.studied) || "[]")),
   knownCards: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.knownCards) || "[]")),
   reviewCards: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.reviewCards) || "[]"))
@@ -99,10 +102,24 @@ function renderOverview() {
   const doneCount = studyLectures.filter((m) => state.studied.has(m.id)).length;
   const knownCount = state.knownCards.size;
 
+  const heroImages = [
+    ...(MODULE_IMAGES["week-2"] || []).slice(0, 1),
+    ...(MODULE_IMAGES["week-3"] || []).slice(3, 4),
+    ...(MODULE_IMAGES["week-9"] || []).slice(0, 1),
+    ...(MODULE_IMAGES["week-11"] || []).slice(2, 3)
+  ].filter(Boolean);
+
   const cardsHtml = COURSE_MODULES.map((m) => {
     const isDone = state.studied.has(m.id);
+    const imgs = MODULE_IMAGES[m.id] || [];
+    const cover = imgs[0];
     return `
       <article class="card module-card" data-open-module="${esc(m.id)}">
+        ${cover ? `
+          <div class="module-thumb-wrap">
+            <img class="module-thumb" src="${esc(cover.src)}" alt="${esc(m.title)}" loading="lazy" />
+          </div>
+        ` : ""}
         <div class="module-card-top">
           <span class="tag tag-overview">${esc(m.weekLabel)} · ${esc(m.date)}</span>
           ${isDone ? `<span class="tag tag-done">✓ Hotovo</span>` : regionBadge(m.region)}
@@ -110,7 +127,7 @@ function renderOverview() {
         <h3>${esc(m.title)}</h3>
         <p class="muted-small">${esc(m.englishTitle)}</p>
         <p class="muted-small" style="margin-top:auto;">
-          ${m.slides.length ? `${m.slides.length} bloků` : "Bez prezentace"} · ${m.files.length} souborů
+          ${m.slides.length ? `${m.slides.length} bloků` : "Bez prezentace"} · ${imgs.length ? `${imgs.length} obr.` : `${m.files.length} souborů`}
         </p>
       </article>
     `;
@@ -120,13 +137,20 @@ function renderOverview() {
     <section class="hero-banner">
       <div class="hero-kicker">${esc(COURSE_META.code)} · ${esc(COURSE_META.faculty)}</div>
       <h1 class="page-title">${esc(COURSE_META.title)}</h1>
-      <p class="hero-lead">${esc(COURSE_META.englishTitle)} — kompletní studijní příprava ze všech přednášek, doplňkových textů a cvičného Mock Testu z Moodlu.</p>
+      <p class="hero-lead">${esc(COURSE_META.englishTitle)} — kompletní studijní příprava ze všech přednášek, doplňkových textů, obrazových materiálů a cvičného Mock Testu z Moodlu.</p>
       <div class="hero-actions">
         <button class="btn btn-primary" data-go="modules">📚 Studovat přednášky</button>
         <button class="btn btn-secondary" data-go="exam" data-exam-tab="mock">✍️ Spustit Mock Test</button>
         <button class="btn" data-go="flashcards">🗂️ Procvičit kartičky (${FLASHCARDS.length})</button>
         <a class="btn" href="${esc(COURSE_META.syllabusFile)}" download>📥 Stáhnout sylabus (.doc)</a>
       </div>
+      ${heroImages.length ? `
+        <div class="hero-strip">
+          ${heroImages.map((img, i) => `
+            <img class="hero-strip-img" src="${esc(img.src)}" alt="${esc(img.caption)}" title="${esc(img.caption)}" data-hero-img="${i}" loading="lazy" />
+          `).join("")}
+        </div>
+      ` : ""}
     </section>
 
     <div class="grid-2">
@@ -219,6 +243,21 @@ function renderModules() {
     `
     : "";
 
+  const modImages = MODULE_IMAGES[mod.id] || [];
+  const galleryHtml = modImages.length
+    ? `
+      <h3 class="section-heading">🖼️ Obrazové materiály z přednášky (${modImages.length})</h3>
+      <div class="gallery-grid">
+        ${modImages.map((img, i) => `
+          <figure class="gallery-card" data-gallery-idx="${i}">
+            <img src="${esc(img.src)}" alt="${esc(img.caption)}" loading="lazy" />
+            <figcaption><strong>Slajd ${img.slide}:</strong> ${esc(img.caption)}</figcaption>
+          </figure>
+        `).join("")}
+      </div>
+    `
+    : "";
+
   const prevMod = activeIndex > 0 ? filtered[activeIndex - 1] : null;
   const nextMod = activeIndex < filtered.length - 1 ? filtered[activeIndex + 1] : null;
 
@@ -256,6 +295,7 @@ function renderModules() {
         <h3 class="section-heading">📑 Výpisky z prezentace</h3>
         ${slidesHtml}
         ${termsHtml}
+        ${galleryHtml}
         ${readingHtml}
         ${filesHtml}
 
@@ -614,6 +654,23 @@ function bindDynamicEvents() {
   $$("[data-open-module]").forEach((el) =>
     el.addEventListener("click", () => setView("modules", { moduleId: el.dataset.openModule }))
   );
+  $$("[data-hero-img]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const heroImages = [
+        ...(MODULE_IMAGES["week-2"] || []).slice(0, 1),
+        ...(MODULE_IMAGES["week-3"] || []).slice(3, 4),
+        ...(MODULE_IMAGES["week-9"] || []).slice(0, 1),
+        ...(MODULE_IMAGES["week-11"] || []).slice(2, 3)
+      ].filter(Boolean);
+      openLightbox(heroImages, Number(el.dataset.heroImg));
+    })
+  );
+  $$("[data-gallery-idx]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const list = MODULE_IMAGES[state.activeModuleId] || [];
+      openLightbox(list, Number(el.dataset.galleryIdx));
+    })
+  );
   $$("[data-go]").forEach((el) =>
     el.addEventListener("click", () => setView(el.dataset.go, { examTab: el.dataset.examTab }))
   );
@@ -805,6 +862,33 @@ function runSearch(query) {
   box.classList.remove("hidden");
 }
 
+/* ---------------- LIGHTBOX ---------------- */
+function openLightbox(list, idx) {
+  if (!list.length) return;
+  state.lightboxList = list;
+  state.lightboxIndex = Math.max(0, Math.min(idx, list.length - 1));
+  updateLightboxView();
+  $("#lightbox").classList.remove("hidden");
+}
+
+function closeLightbox() {
+  $("#lightbox").classList.add("hidden");
+}
+
+function stepLightbox(delta) {
+  if (!state.lightboxList.length) return;
+  state.lightboxIndex = (state.lightboxIndex + delta + state.lightboxList.length) % state.lightboxList.length;
+  updateLightboxView();
+}
+
+function updateLightboxView() {
+  const item = state.lightboxList[state.lightboxIndex];
+  if (!item) return;
+  $("#lightboxImg").src = item.src;
+  $("#lightboxImg").alt = item.caption;
+  $("#lightboxCaption").textContent = `Slajd ${item.slide} · ${item.caption} (${state.lightboxIndex + 1} / ${state.lightboxList.length})`;
+}
+
 /* ---------------- INIT & THEME ---------------- */
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
@@ -837,7 +921,20 @@ function init() {
     if (!e.target.closest(".search-wrap")) $("#searchResults").classList.add("hidden");
   });
 
+  $("#lightboxClose").addEventListener("click", closeLightbox);
+  $("#lightboxPrev").addEventListener("click", () => stepLightbox(-1));
+  $("#lightboxNext").addEventListener("click", () => stepLightbox(1));
+  $("#lightbox").addEventListener("click", (e) => {
+    if (e.target.id === "lightbox") closeLightbox();
+  });
+
   document.addEventListener("keydown", (e) => {
+    if (!$("#lightbox").classList.contains("hidden")) {
+      if (e.code === "Escape") closeLightbox();
+      else if (e.code === "ArrowRight") stepLightbox(1);
+      else if (e.code === "ArrowLeft") stepLightbox(-1);
+      return;
+    }
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if (state.view === "flashcards") {
       if (e.code === "Space") {
