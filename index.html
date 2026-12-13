@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAA/BDEAZ — Dějiny anglicky mluvících zemí | Studijní portál</title>
+  <meta name="description" content="Kompletní studijní portál ke zkoušce z předmětu KAA/BDEAZ (Dějiny anglicky mluvících zemí) – výpisky z přednášek, četba, časová osa, kartičky a cvičný Mock Test." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuToggle" class="icon-btn mobile-only" aria-label="Otevřít menu" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand-compact">
+          <span class="badge-code">KAA/BDEAZ</span>
+          <span class="brand-name">Dějiny anglicky mluvících zemí</span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="globalSearch" type="search" placeholder="Hledat pojem, rok, panovníka..." autocomplete="off" />
+        <div id="searchResults" class="search-dropdown hidden"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Přepnout motiv" title="Přepnout světlý / tmavý režim">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <div class="crest">UPCE · FF · KAA</div>
+          <h2>Studijní archiv</h2>
+          <p class="muted-small">Zimní semestr 2026/2027</p>
+        </div>
+
+        <nav class="nav-list" aria-label="Hlavní navigace">
+          <button class="nav-item active" data-view="overview">
+            <span class="nav-ico">🏛️</span> Přehled & Sylabus
+          </button>
+          <button class="nav-item" data-view="modules">
+            <span class="nav-ico">📚</span> Přednášky & Četba
+            <span id="navModuleBadge" class="nav-pill">12</span>
+          </button>
+          <button class="nav-item" data-view="timeline">
+            <span class="nav-ico">⏳</span> Časová osa
+          </button>
+          <button class="nav-item" data-view="flashcards">
+            <span class="nav-ico">🗂️</span> Kartičky
+            <span id="navCardsBadge" class="nav-pill">58</span>
+          </button>
+          <button class="nav-item" data-view="exam">
+            <span class="nav-ico">✍️</span> Mock Test & Kvíz
+          </button>
+          <button class="nav-item" data-view="reference">
+            <span class="nav-ico">📜</span> Panovníci & Dodatky
+          </button>
+          <button class="nav-item" data-view="files">
+            <span class="nav-ico">📥</span> Soubory z Moodlu
+            <span class="nav-pill">18</span>
+          </button>
+        </nav>
+
+        <div class="progress-card">
+          <div class="progress-head">
+            <span>Progres studia</span>
+            <strong id="progressPct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <p id="progressDetail" class="muted-small">0 z 11 přednášek nastudováno</p>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main id="mainContent" class="main-content">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <div id="sidebarBackdrop" class="backdrop hidden"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
